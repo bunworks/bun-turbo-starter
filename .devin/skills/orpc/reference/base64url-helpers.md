@@ -1,0 +1,23 @@
+# Base64Url Helpers
+
+Source: https://orpc.dev/docs/helpers/base64url
+
+## Basic Usage
+
+```ts twoslash
+import { decodeBase64url, encodeBase64url } from "@orpc/server/helpers";
+
+const originalText = "Hello World";
+const textBytes = new TextEncoder().encode(originalText);
+const encodedData = encodeBase64url(textBytes);
+const decodedBytes = decodeBase64url(encodedData);
+const decodedText = new TextDecoder().decode(decodedBytes); // 'Hello World'
+```
+
+:::info
+The `decodeBase64url` accepts `undefined` or `null` as encoded value and returns `undefined` for invalid inputs, enabling seamless handling of optional data.
+
+It only accepts canonical, unpadded base64url, the exact form `encodeBase64url` produces. Anything else returns `undefined`, including padded (`=`) or standard base64 (`+`, `/`) input, whitespace, and strings whose unused trailing bits are not zero.
+:::
+
+---

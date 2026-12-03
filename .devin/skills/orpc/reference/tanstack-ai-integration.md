@@ -1,0 +1,122 @@
+# TanStack AI Integration
+
+Source: https://orpc.dev/docs/integrations/tanstack-ai
+
+:::info
+This documentation is based on TanStack AI v1.x. For a refresher, review the [TanStack AI documentation](https://tanstack.com/ai/latest).
+:::
+
+## Transport
+
+TanStack AI's `chat` returns an [AsyncIteratorObject](/docs/async-iterator-object) of stream chunks, so a procedure can return it directly and oRPC streams every chunk to the client.
+
+### Server
+
+```ts
+import type { UIMessage } from "@tanstack/ai";
+import { os, type } from "@orpc/server";
+import { chat } from "@tanstack/ai";
+import { openaiText } from "@tanstack/ai-openai";
+
+export const streamChat = os
+  .input(type<{ messages: UIMessage[]; threadId: string; runId: string }>())
+  .handler(({ input, signal }) => {
+    const abortController = new AbortController();
+    signal?.addEventListener("abort", () => abortController.abort(), {
+      once: true,
+    });
+
+    return chat({
+      adapter: openaiText("gpt-5.5"),
+      systemPrompts: ["You are a helpful assistant."],
+      messages: input.messages,
+      threadId: input.threadId,
+      runId: input.runId,
+      abortController,
+    });
+  });
+```
+
+:::info
+`chat` requires a `threadId`. Forward the `threadId` and `runId` the client generated, so the run events the server emits match the run the client is tracking.
+:::
+
+### Client
+
+Pass an oRPC client call as the `fetcher` of `useChat`. The `fetcher` option accepts a promise of an `AsyncIterable` of stream chunks, which is exactly what an oRPC client call returns.
+
+```tsx
+import { useState } from "react";
+import { useChat } from "@tanstack/ai-react";
+import { client } from "./client";
+
+export function Example() {
+  const { messages, sendMessage, isLoading } = useChat({
+    threadId: "chat-1", // e.g. the conversation id
+    fetcher: ({ messages, threadId, runId }, { signal }) =>
+      client.streamChat({ messages, threadId, runId }, { signal }),
+  });
+  const [input, setInput] = useState("");
+
+  return (
+    <>
+      {messages.map((message) => (
+        <div key={message.id}>
+          {message.role === "user" ? "User: " : "AI: "}
+          {message.parts.map((part, index) =>
+            part.type === "text" ? (
+              <span key={index}>{part.content}</span>
+            ) : null,
+          )}
+        </div>
+      ))}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (input.trim() && !isLoading) {
+            sendMessage(input);
+            setInput("");
+          }
+        }}
+      >
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          disabled={isLoading}
+          placeholder="Say something..."
+        />
+        <button type="submit" disabled={isLoading}>
+          Submit
+        </button>
+      </form>
+    </>
+  );
+}
+```
+
+:::tip
+With [OpenAPIHandler](/docs/openapi/handler), TanStack AI's built-in `fetchServerSentEvents` connection can talk to a [routed](/docs/openapi/routing) procedure directly, no custom fetcher needed: oRPC streams [event iterators](/docs/async-iterator-object) as standard [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events).
+
+```ts
+export const streamChat = os
+  .meta(openapi({ method: "POST", path: "/chat" }))
+  .input(type<{ messages: UIMessage[]; threadId: string; runId: string }>())
+  .handler(({ input }) =>
+    chat({
+      adapter: openaiText("gpt-5.5"),
+      messages: input.messages,
+      threadId: input.threadId,
+      runId: input.runId,
+    }),
+  );
+
+const { messages, sendMessage, isLoading } = useChat({
+  threadId: "chat-1",
+  connection: fetchServerSentEvents("/api/chat"), // handler prefix + route path
+});
+```
+
+:::
+
+---
