@@ -1,0 +1,88 @@
+# Cloudflare Workers Adapter
+
+Source: https://orpc.dev/docs/adapters/cloudflare-workers
+
+[Cloudflare Workers](https://developers.cloudflare.com/workers/) follow the [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API), so oRPC integrates through the [Fetch API Adapter](/docs/adapters/fetch-api).
+
+## Basic
+
+```ts RPC
+import { onError } from "@orpc/server";
+import { RPCHandler } from "@orpc/server/fetch";
+import { CORSHandlerPlugin } from "@orpc/server/plugins";
+
+const handler = new RPCHandler(router, {
+  plugins: [new CORSHandlerPlugin()],
+  interceptors: [
+    onError((error) => {
+      console.error(error);
+    }),
+  ],
+});
+
+export default {
+  async fetch(request, env, ctx) {
+    const { matched, response } = await handler.handle(request, {
+      prefix: "/rpc",
+      context: { env, ctx }, // Provide initial context if needed, can be an async function
+    });
+
+    if (matched) {
+      return response;
+    }
+
+    return new Response("Not found", { status: 404 });
+  },
+} satisfies ExportedHandler<Env>;
+```
+
+```ts OpenAPI
+import { OpenAPIHandler } from "@orpc/openapi/fetch";
+import { onError } from "@orpc/server";
+import { CORSHandlerPlugin } from "@orpc/server/plugins";
+
+const handler = new OpenAPIHandler(router, {
+  plugins: [new CORSHandlerPlugin()],
+  interceptors: [
+    onError((error) => {
+      console.error(error);
+    }),
+  ],
+});
+
+export default {
+  async fetch(request, env, ctx) {
+    const { matched, response } = await handler.handle(request, {
+      prefix: "/api",
+      context: { env, ctx }, // Provide initial context if needed, can be an async function
+    });
+
+    if (matched) {
+      return response;
+    }
+
+    return new Response("Not found", { status: 404 });
+  },
+} satisfies ExportedHandler<Env>;
+```
+
+## Compatibility Flags
+
+Use a `compatibility_date` of `2026-11-17` or later:
+
+```jsonc title="wrangler.jsonc"
+{
+  "compatibility_date": "2026-11-17"
+}
+```
+
+On older dates, enable these flags:
+
+- [`enable_request_signal`](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#enable-requestsignal-for-incoming-requests): aborts `request.signal` when the client disconnects, so procedures can stop work.
+- [`unhandled_rejection_after_microtask_checkpoint`](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#defer-unhandled-rejection-processing-to-after-microtask-checkpoint) (default from `2026-03-03`): prevents false `unhandledrejection` errors.
+
+## Traces
+
+Use the [Cloudflare Workers Traces integration](/docs/integrations/cloudflare-traces) to record oRPC spans in Workers Traces.
+
+---
