@@ -25,23 +25,23 @@
   },
   "dependencies": {
     "@acme/config": "workspace:*",
-    "@aws-sdk/client-sesv2": "3.1175.0",
+    "@aws-sdk/client-sesv2": "3.1184.0",
     "@radix-ui/colors": "3.0.0",
     "@react-email/components": "1.0.12",
-    "nodemailer": "^10.6.1",
+    "nodemailer": "^10.6.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-email": "6.11.16",
-    "resend": "^6.39.0"
+    "react-email": "6.11.18",
+    "resend": "^6.41.0"
   },
   "devDependencies": {
     "@acme/tsconfig": "workspace:*",
     "@react-email/preview-server": "5.2.10",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/nodemailer": "^8.0.2",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.8",
     "typescript": "7.0.2"
   }
 }
