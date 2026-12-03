@@ -2,6 +2,25 @@ import { createEnv } from "@t3-oss/env-nextjs";
 import { vercel } from "@t3-oss/env-nextjs/presets-zod";
 import { z } from "zod";
 
+const commaSeparatedOrigins = z
+  .string()
+  .optional()
+  .transform(
+    (value) =>
+      value
+        ?.split(",")
+        .map((origin) => origin.trim())
+        .filter((origin) => origin.length > 0) ?? [],
+  )
+  .pipe(
+    z.array(
+      z
+        .string()
+        .url()
+        .transform((value) => new URL(value).origin),
+    ),
+  );
+
 export const env = createEnv({
   extends: [vercel()],
   shared: {
@@ -11,6 +30,8 @@ export const env = createEnv({
   },
   server: {
     PORT: z.coerce.number().default(3001),
+    /** Exact browser origins allowed to call the web API cross-origin. */
+    WEB_API_ALLOWED_ORIGINS: commaSeparatedOrigins,
   },
   client: {
     /**
