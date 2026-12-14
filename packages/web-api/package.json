@@ -20,7 +20,7 @@
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@orpc/server": "2.0.0-beta.53",
+    "@orpc/server": "2.0.0-beta.55",
     "zod": "4.6.7"
   },
   "devDependencies": {
