@@ -26,11 +26,11 @@
   "dependencies": {
     "@acme/config": "workspace:*",
     "@acme/emails": "workspace:*",
-    "@hatchet-dev/typescript-sdk": "1.49.2"
+    "@hatchet-dev/typescript-sdk": "1.50.1"
   },
   "devDependencies": {
     "@acme/tsconfig": "workspace:*",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "typescript": "7.0.2"
   }
 }
