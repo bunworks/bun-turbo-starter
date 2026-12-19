@@ -30,10 +30,10 @@
   },
   "devDependencies": {
     "@acme/tsconfig": "workspace:*",
-    "@opentelemetry/context-async-hooks": "3.1.2",
-    "@types/bun": "1.4.5",
+    "@opentelemetry/context-async-hooks": "3.2.0",
+    "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
-    "tsdown": "0.23.10",
-    "typescript": "7.0.2"
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   }
 }

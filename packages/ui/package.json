@@ -17,19 +17,19 @@
     "ui-add": "bunx shadcn@latest add && bun scripts/fix-imports.ts && biome format --write src"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@tanstack/react-table": "^9.3.1",
-    "@tanstack/react-virtual": "^3.15.0",
+    "@tanstack/react-virtual": "^3.15.4",
     "class-variance-authority": "^0.7.1",
     "date-fns": "^4.4.0",
     "input-otp": "^1.5.0",
-    "lucide-react": "^1.91.0",
+    "lucide-react": "^1.94.0",
     "react-day-picker": "^10.0.3",
-    "react-hook-form": "^7.93.0",
+    "react-hook-form": "^7.94.0",
     "recharts": "^3.11.3",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
@@ -41,7 +41,7 @@
     "@types/react-dom": "19.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "zod": "4.6.7"
   }
 }
